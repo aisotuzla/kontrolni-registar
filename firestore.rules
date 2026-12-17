@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Sigurnosna pravila za evidenciju poziva pacijenata
+// Uloge se čuvaju u kolekciji staff: { uid, email, role: 'sestra' | 'doktor' | 'admin' }
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myRole() {
+      return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return signedIn() && myRole() == 'admin';
+    }
+
+    function isDoctorOrAdmin() {
+      return signedIn() && (myRole() == 'doktor' || myRole() == 'admin');
+    }
+
+    function isStaff() {
+      return signedIn() && myRole() in ['sestra', 'doktor', 'admin'];
+    }
+
+    // Pacijenti: čitanje i pisanje za sve uloge; brisanje samo admin
+    match /patients/{patientId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    // Doktori i raspored: pisanje sestra/admin, čitanje svi zaposleni
+    match /doctors/{doctorId} {
+      allow read: if isStaff();
+      allow create, update, delete: if signedIn() && (myRole() == 'sestra' || myRole() == 'admin');
+    }
+
+    // Zauzeti blokovi (ručni i eksterni/API uvoz)
+    match /busyBlocks/{blockId} {
+      allow read: if isStaff();
+      allow create, update, delete: if signedIn() && (myRole() == 'sestra' || myRole() == 'admin');
+    }
+
+    // Termini: čitanje svim zaposlenima, zakazivanje/otkazivanje sestra/admin
+    match /appointments/{apptId} {
+      allow read: if isStaff();
+      allow create, update, delete: if signedIn() && (myRole() == 'sestra' || myRole() == 'admin');
+    }
+
+    // Bravice slotova (5-min intervali) — sprječavaju preklapanje termina
+    match /slotLocks/{lockId} {
+      allow read: if isStaff();
+      allow create, delete: if signedIn() && (myRole() == 'sestra' || myRole() == 'admin');
+      allow update: if false;
+    }
+
+    // Osoblje: čita se svoj dokument; admin čita i mijenja sve.
+    // Novi korisnik sam kreira svoj dokument pri prvoj prijavi.
+    match /staff/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == 'sestra'
+                    && request.resource.data.uid == request.auth.uid;
+      allow update: if isAdmin()
+                    || (signedIn() && request.auth.uid == uid
+                        && request.resource.data.role == resource.data.role); // bez promjene svoje uloge
+      allow delete: if false;
+    }
+  }
+}
