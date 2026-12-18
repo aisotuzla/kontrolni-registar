@@ -1,10 +1,12 @@
 import { useAuth } from '../auth/AuthContext';
 import type { Role } from '../types';
 
-export type Tab = 'evidencija' | 'doktori' | 'analitika' | 'arhiva' | 'osoblje' | 'liste';
+export type Tab = 'dashboard' | 'evidencija' | 'zadaci' | 'doktori' | 'analitika' | 'arhiva' | 'osoblje' | 'liste';
 
 const TABS: { id: Tab; label: string; roles: Role[] }[] = [
+  { id: 'dashboard', label: '🏠 Dashboard', roles: ['sestra', 'doktor', 'admin'] },
   { id: 'evidencija', label: '📋 Evidencija pacijenata', roles: ['sestra', 'doktor', 'admin'] },
+  { id: 'zadaci', label: '📥 Pozivi i zadaci', roles: ['sestra', 'doktor', 'admin'] },
   { id: 'doktori', label: '🩺 Doktori i raspored', roles: ['admin', 'sestra'] },
   { id: 'analitika', label: '📊 Analitika i opterećenost', roles: ['admin', 'doktor'] },
   { id: 'arhiva', label: '🗄️ Arhiva pregleda', roles: ['admin', 'doktor', 'sestra'] },

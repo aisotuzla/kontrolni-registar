@@ -331,3 +331,85 @@ textarea.input { resize: vertical; }
   main { padding: 0.9rem; }
   .btn-action { flex-basis: 100%; }
 }
+
+/* ============ Dashboard: KPI, kalendar, paneli ============ */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.8rem; }
+.kpi {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1rem 1.2rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 0.15rem;
+  border-top: 5px solid var(--blue);
+}
+.kpi-count { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.kpi-label { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
+.kpi-blue { border-top-color: var(--blue); }
+.kpi-green { border-top-color: var(--green); }
+.kpi-warn { border-top-color: #d99a3d; }
+.kpi-danger { border-top-color: var(--danger); }
+
+.dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem; align-items: start; }
+@media (max-width: 980px) { .dash-grid { grid-template-columns: 1fr; } }
+
+.panel { padding: 1.2rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.panel-head h2 { margin: 0; }
+.panel-nav { display: flex; align-items: center; gap: 0.5rem; }
+.panel-sub { font-size: 0.95rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.3rem; }
+.dash-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-head { text-align: center; font-size: 0.75rem; font-weight: 800; color: var(--muted); text-transform: uppercase; padding: 0.25rem 0; }
+.cal-cell {
+  position: relative; min-height: 52px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); cursor: pointer; font-family: inherit; padding: 0.3rem;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; transition: all var(--tap);
+}
+.cal-cell:hover { border-color: var(--blue); background: var(--blue-soft); }
+.cal-cell.selected { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+.cal-cell.today { background: var(--green-soft); }
+.cal-cell.today.selected { background: var(--green-soft); }
+.cal-cell.empty-cell { background: transparent; border-color: transparent; cursor: default; }
+.cal-day { font-size: 0.9rem; font-weight: 800; color: var(--ink); }
+.cal-dots { display: flex; gap: 3px; flex-wrap: wrap; }
+.dot {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+  font-size: 0.68rem; font-weight: 800; min-width: 18px; height: 16px; padding: 0 4px; color: #fff;
+}
+.dot-blue { background: var(--blue); }
+.dot-green { background: var(--green); }
+.cal-legend { font-size: 0.85rem; margin: 0; }
+
+.notif-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+.notif-list li {
+  display: flex; flex-direction: column; gap: 0.1rem; background: var(--blue-soft);
+  border-radius: 12px; padding: 0.55rem 0.8rem;
+}
+.notif-action { font-weight: 800; font-size: 0.92rem; color: var(--blue-dark); }
+.notif-detail { font-size: 0.9rem; font-weight: 600; }
+.notif-list small { font-size: 0.78rem; }
+
+.day-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.day-list li {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; background: var(--neutral-soft);
+  border-radius: 10px; padding: 0.45rem 0.7rem; font-size: 0.92rem; font-weight: 600;
+}
+.day-time { font-weight: 800; color: var(--blue-dark); }
+.day-list a { color: var(--blue); font-weight: 700; text-decoration: none; }
+.day-list a:hover { text-decoration: underline; }
+
+/* ============ Zadaci (pozivi) ============ */
+.task-card {
+  background: var(--surface); border: 1px solid var(--line); border-left: 7px solid #e3b95e;
+  border-radius: var(--radius); padding: 1.1rem; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 0.6rem;
+}
+.task-card.done { border-left-color: var(--green); opacity: 0.75; }
+.task-head { display: flex; justify-content: space-between; gap: 0.6rem; align-items: flex-start; }
+.task-patient { font-size: 1.1rem; font-weight: 800; display: block; letter-spacing: -0.01em; }
+.task-phone { color: var(--blue); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+.task-phone:hover { text-decoration: underline; }
+.task-reason { margin: 0; font-weight: 600; }
+.task-meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; color: var(--muted); font-size: 0.88rem; font-weight: 600; }
+
+/* ============ PDF pregled unutar aplikacije ============ */
+.pdf-modal { max-width: 1100px; height: 92vh; }
+.pdf-frame { width: 100%; flex: 1; border: 1px solid var(--line); border-radius: 14px; min-height: 0; }

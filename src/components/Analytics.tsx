@@ -177,7 +177,7 @@ export default function Analytics({ patients, doctors, appointments, blocks }: {
                     <td>{a.doctorName}</td>
                     <td>{a.date}</td>
                     <td>{a.time}</td>
-                    <td><button className="btn btn-ghost sm danger" onClick={() => { if (confirm('Otkazati ovaj termin?')) cancelAppt(a.id); }}>Otkaži</button></td>
+                    <td><button className="btn btn-ghost sm danger" onClick={() => { if (confirm('Otkazati ovaj termin?')) cancelAppt(a.id, user?.displayName); }}>Otkaži</button></td>
                   </tr>
                 ))}
               </tbody>

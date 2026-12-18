@@ -92,3 +92,35 @@ export interface StaffMember {
   role: Role;
   createdAt?: Date;
 }
+
+export type TaskStatus = 'nov' | 'u_obradi' | 'zavrsen';
+
+/** Zadatak = zabilježeni poziv/zahtjev: ko je zvao, kada, zbog čega i da li treba uzvratiti. */
+export interface Task {
+  id: string;
+  patientId?: string;
+  patientName?: string;
+  phone?: string;
+  reason: string; // zbog čega se zvalo / šta treba uraditi
+  note?: string;
+  assignedTo: string; // odgovorna osoba
+  createdBy: string; // ko je zabilježio poziv
+  createdAt: Date;
+  callbackNeeded: boolean; // da li je potrebno uzvratiti poziv
+  dueDate?: string; // YYYY-MM-DD — rok za uzvratni poziv
+  status: TaskStatus;
+  completedAt?: Date;
+  resultNote?: string; // ishod kad se zatvori
+}
+
+export type ActivityType = 'termin' | 'pacijent' | 'zadatak' | 'doktor' | 'sistem';
+
+/** Evidencija aktivnosti — kontrola i odgovornost (ko je šta i kada uradio). */
+export interface ActivityEntry {
+  id: string;
+  at: Date;
+  user: string;
+  type: ActivityType;
+  action: string; // npr. "Termin zakazan", "Status: Pregled obavljen"
+  detail: string; // npr. "Meho Alić — Dr. Amela Hodžić, 2025-06-16 08:20"
+}

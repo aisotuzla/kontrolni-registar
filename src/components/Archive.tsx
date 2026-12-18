@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { Patient } from '../types';
 import { STATUS_LABELS, STATUS_ORDER } from '../constants';
-import { downloadCsv } from '../utils/csv';
+import ExportModal from './ExportModal';
 import { asDate } from '../utils/dates';
-import { printTablePdf } from '../utils/pdf';
 
 export default function Archive({ patients }: { patients: Patient[] }) {
   const [search, setSearch] = useState('');
@@ -12,6 +11,7 @@ export default function Archive({ patients }: { patients: Patient[] }) {
   const [fSpec, setFSpec] = useState('');
   const [fDoctor, setFDoctor] = useState('');
   const [fStatus, setFStatus] = useState('');
+  const [exportOpen, setExportOpen] = useState(false);
 
   const archived = useMemo(() => patients.filter((p) => p.status === 'arhiviran' || p.status === 'obavljen'), [patients]);
   const doctors = [...new Set(archived.map((p) => p.doctorName).filter(Boolean))];
@@ -40,10 +40,7 @@ export default function Archive({ patients }: { patients: Patient[] }) {
     return d ? `${d.toLocaleDateString('bs-BA')} ${d.toLocaleTimeString('bs-BA', { hour: '2-digit', minute: '2-digit' })}` : (p.appointmentDate ?? '—');
   };
 
-  const exportCsv = () => {
-    downloadCsv(
-      `arhiva-pregleda-${new Date().toISOString().slice(0, 10)}.csv`,
-      filtered.map((p) => ({
+  const exportRows = () => filtered.map((p) => ({
         Pacijent: `${p.firstName} ${p.lastName}`,
         Telefon: p.phone,
         'JMBG/Karton': p.jmbg ?? '',
@@ -57,37 +54,15 @@ export default function Archive({ patients }: { patients: Patient[] }) {
         Napomena: p.note ?? '',
         'Razlog nemogućnosti': p.unavailableReason ?? '',
         Upisao: p.createdBy,
-      })),
-    );
-  };
+  }));
 
-  const exportPdf = () => {
-    printTablePdf({
-      title: 'Arhiva pregleda — službena evidencija',
-      subtitle: [from ? `Od ${from}` : '', to ? `do ${to}` : '', fSpec || 'sve specijalizacije', fDoctor || 'svi doktori']
-        .filter(Boolean)
-        .join(' · '),
-      head: ['R.br', 'Pacijent', 'Telefon', 'Specijalizacija', 'Doktor', 'Status', 'Termin', 'Obavljen', 'Napomena'],
-      rows: filtered.map((p, i) => [
-        String(i + 1),
-        `${p.firstName} ${p.lastName}`,
-        p.phone,
-        p.specialization,
-        p.doctorName ?? '—',
-        STATUS_LABELS[p.status],
-        p.appointmentDate ? `${p.appointmentDate} ${p.appointmentTime ?? ''}` : '—',
-        fmtDate(p),
-        p.note ?? '',
-      ]),
-    });
-  };
+  const EXPORT_HEAD = Object.keys(exportRows()[0] ?? { Pacijent: 1 }).map((k) => ({ key: k, label: k }));
 
   return (
     <div className="page">
       <div className="toolbar">
         <input className="search" type="search" placeholder="🔍 Pretraži po imenu ili telefonu…" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <button className="btn btn-primary" onClick={exportCsv} disabled={!filtered.length}>⬇ Izvezi u CSV/Excel ({filtered.length})</button>
-        <button className="btn btn-secondary" onClick={exportPdf} disabled={!filtered.length}>🖨 PDF ({filtered.length})</button>
+        <button className="btn btn-primary" onClick={() => setExportOpen(true)} disabled={!filtered.length}>⬇ Izvezi u CSV/Excel ({filtered.length})</button>
       </div>
 
       <div className="filterbar">
@@ -132,6 +107,15 @@ export default function Archive({ patients }: { patients: Patient[] }) {
           </tbody>
         </table>
       </div>
+      {exportOpen && (
+        <ExportModal
+          title="Arhiva pregleda"
+          filename={`arhiva-pregleda-${new Date().toISOString().slice(0, 10)}.csv`}
+          head={EXPORT_HEAD}
+          rows={exportRows()}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
     </div>
   );
 }

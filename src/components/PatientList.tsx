@@ -5,18 +5,20 @@ import { addPatient, updatePatientStatus, rebookPatient } from '../services/pati
 import { bookAppointment } from '../services/appointments';
 import { useAuth } from '../auth/AuthContext';
 import { asDate } from '../utils/dates';
-import { printTablePdf } from '../utils/pdf';
+import ExportModal from './ExportModal';
 import PatientCard from './PatientCard';
 import PatientForm from './PatientForm';
 import BookingModal from './BookingModal';
+import TaskForm from './TaskForm';
 
 type GroupMode = 'grupisano' | 'tabela';
 
-export default function PatientList({ patients, doctors, appointments, blocks }: {
+export default function PatientList({ patients, doctors, appointments, blocks, staff }: {
   patients: Patient[];
   doctors: import('../types').Doctor[];
   appointments: import('../types').Appointment[];
   blocks: import('../types').BusyBlock[];
+  staff: import('../types').StaffMember[];
 }) {
   const { user, role } = useAuth();
   const [search, setSearch] = useState('');
@@ -28,6 +30,8 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
   const [bookingFor, setBookingFor] = useState<Patient | null>(null);
   const [unavailableFor, setUnavailableFor] = useState<Patient | null>(null);
   const [unavailReason, setUnavailReason] = useState('');
+  const [taskFor, setTaskFor] = useState<Patient | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -64,28 +68,25 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
     return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
   }, [filtered]);
 
-  const exportPdf = () => {
-    printTablePdf({
-      title: 'Lista pacijenata za poziv na kontrolni pregled',
-      subtitle: [
-        'UKC Tuzla',
-        fSpec || 'Sve specijalizacije',
-        fStatus ? STATUS_LABELS[fStatus] : 'Svi statusi',
-        search.trim() ? `Pretraga: "${search.trim()}"` : '',
-      ].filter(Boolean).join(' · '),
-      head: ['R.br', 'Pacijent', 'Telefon', 'Specijalizacija', 'Doktor', 'Termin', 'Status', 'Napomena'],
-      rows: filtered.map((p, i) => [
-        String(i + 1),
-        `${p.firstName} ${p.lastName}`,
-        p.phone,
-        p.specialization,
-        p.doctorName ?? '—',
-        p.appointmentDate ? `${p.appointmentDate} ${p.appointmentTime ?? ''}` : '—',
-        STATUS_SHORT[p.status],
-        [p.note, p.unavailableReason ? `Ne može doći: ${p.unavailableReason}` : ''].filter(Boolean).join(' / ') || '—',
-      ]),
-    });
-  };
+  const exportRows = () => filtered.map((p, i) => ({
+    'R.br': i + 1,
+    'Ime': p.firstName,
+    'Prezime': p.lastName,
+    'Telefon': p.phone,
+    'JMBG/Karton': p.jmbg ?? '',
+    'Specijalizacija': p.specialization,
+    'Doktor': p.doctorName ?? '',
+    'Termin datum': p.appointmentDate ?? '',
+    'Termin vrijeme': p.appointmentTime ?? '',
+    'Status': STATUS_LABELS[p.status],
+    'Pokušaja poziva': p.callAttempts ?? 0,
+    'Uputnica potrebna': p.needsReferral ? 'DA' : 'NE',
+    'Uputnica izdata': p.needsReferral ? (p.referralIssued ? 'DA' : 'NE') : '',
+    'Napomena': p.note ?? '',
+    'Razlog nemogućnosti': p.unavailableReason ?? '',
+    'Upisao': p.createdBy,
+  }));
+  const EXPORT_HEAD = Object.keys(exportRows()[0] ?? { 'R.br': 1 }).map((k) => ({ key: k, label: k }));
 
   const handleStatus = async (p: Patient, status: PatientStatus, note?: string) => {
     if (!user) return;
@@ -126,12 +127,9 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button className="btn btn-secondary" onClick={exportPdf} disabled={!filtered.length}>
-          🖨 PDF lista ({filtered.length})
+        <button className="btn btn-secondary" onClick={() => setExportOpen(true)} disabled={!filtered.length}>
+          ⬇ Izvezi u CSV ({filtered.length})
         </button>
-        <a className="btn btn-ghost" href="/evidencija-pacijenata-obrazac.pdf" target="_blank" rel="noreferrer">
-          📄 Prazan obrazac (PDF)
-        </a>
         <div className="group-toggle">
           <button className={groupMode === 'grupisano' ? 'seg active' : 'seg'} onClick={() => setGroupMode('grupisano')}>
             Po specijalizaciji
@@ -191,13 +189,13 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
               {spec} <span className="badge">{list.length}</span>
             </h2>
             <div className="cards">{list.map((p) => (
-              <PatientCard key={p.id} patient={p} onStatus={handleStatus} onArchive={handleStatus} />
+              <PatientCard key={p.id} patient={p} onStatus={handleStatus} onArchive={handleStatus} onTask={setTaskFor} />
             ))}</div>
           </section>
         ))
       ) : (
         <div className="cards">{filtered.map((p) => (
-          <PatientCard key={p.id} patient={p} onStatus={handleStatus} onArchive={handleStatus} />
+          <PatientCard key={p.id} patient={p} onStatus={handleStatus} onArchive={handleStatus} onTask={setTaskFor} />
         ))}</div>
       )}
 
@@ -262,6 +260,24 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
             </div>
           </div>
         </div>
+      )}
+
+      {exportOpen && (
+        <ExportModal
+          title="Lista pacijenata"
+          filename={`lista-pacijenata-${new Date().toISOString().slice(0, 10)}.csv`}
+          head={EXPORT_HEAD}
+          rows={exportRows()}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
+
+      {taskFor && (
+        <TaskForm
+          prefill={{ patientId: taskFor.id, patientName: `${taskFor.firstName} ${taskFor.lastName}`, phone: taskFor.phone }}
+          staff={staff.map((s) => s.displayName)}
+          onClose={() => setTaskFor(null)}
+        />
       )}
 
       {role === 'doktor' && (

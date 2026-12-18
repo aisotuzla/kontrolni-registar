@@ -1,5 +1,6 @@
 import type { Patient, PatientStatus, StatusEvent } from '../types';
-import { addRow, getCol, nextId, updateRow, deleteRow, subscribeCol } from '../data/store';
+import { addRow, getCol, logActivity, nextId, updateRow, deleteRow, subscribeCol } from '../data/store';
+import { STATUS_LABELS } from '../constants';
 
 export function subscribePatients(cb: (p: Patient[]) => void, _onError?: (e: unknown) => void) {
   return subscribeCol('patients', cb);
@@ -56,6 +57,10 @@ export async function updatePatientStatus(
   if (status === 'arhiviran') (patch as Record<string, unknown>).archivedAt = new Date();
 
   updateRow('patients', patient.id, patch);
+  logActivity({
+    user: userName, type: 'pacijent', action: `Status: ${STATUS_LABELS[status]}`,
+    detail: `${patient.firstName} ${patient.lastName}${note ? ` — ${note}` : ''}`,
+  });
 }
 
 export async function rebookPatient(patient: Patient, userName: string) {

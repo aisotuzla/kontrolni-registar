@@ -1,16 +1,22 @@
 import type { BusyBlock } from '../types';
-import { addRow, deleteRow, nextId, subscribeCol } from '../data/store';
+import { addRow, deleteRow, logActivity, nextId, subscribeCol } from '../data/store';
 
 export function subscribeBlocks(cb: (b: BusyBlock[]) => void, _onError?: (e: unknown) => void) {
   return subscribeCol('busyBlocks', cb);
 }
 
-export async function addBlock(data: Omit<BusyBlock, 'id' | 'source'> & { source?: 'manual' | 'external' }) {
-  addRow('busyBlocks', { id: nextId(), ...data, source: data.source ?? 'manual' } as BusyBlock);
+export async function addBlock(data: Omit<BusyBlock, 'id' | 'source'> & { source?: 'manual' | 'external' }, userName?: string, doctorName?: string) {
+  const block = { id: nextId(), ...data, source: data.source ?? 'manual' } as BusyBlock;
+  addRow('busyBlocks', block);
+  logActivity({
+    user: userName ?? 'nepoznat', type: 'doktor', action: `Blokada termina (${block.reason})`,
+    detail: `${doctorName ?? block.doctorId}: ${block.date} ${block.start}-${block.end}`,
+  });
 }
 
-export async function deleteBlock(id: string) {
+export async function deleteBlock(id: string, userName?: string) {
   deleteRow('busyBlocks', id);
+  if (userName) logActivity({ user: userName, type: 'doktor', action: 'Blokada uklonjena', detail: id });
 }
 
 /**

@@ -4,7 +4,7 @@
  * Podaci ostaju sačuvani u pregledniku i preživljavaju osvježavanje stranice.
  */
 
-import type { Appointment, BusyBlock, Doctor, Patient, StaffMember } from '../types';
+import type { ActivityEntry, Appointment, BusyBlock, Doctor, Patient, StaffMember, Task } from '../types';
 
 type AnyId = { id: string };
 export interface LocalDb {
@@ -13,9 +13,11 @@ export interface LocalDb {
   busyBlocks: BusyBlock[];
   appointments: Appointment[];
   staff: StaffMember[];
+  tasks: Task[];
+  activity: ActivityEntry[];
 }
 
-const STORAGE_KEY = 'evidencija_poziva_db_v1';
+const STORAGE_KEY = 'evidencija_poziva_db_v2';
 export const DEMO_FLAG = 'DEMO PODACI ZA TESTIRANJE';
 
 const uid = () =>
@@ -77,13 +79,42 @@ function seed(): LocalDb {
       },
     ],
     staff: [],
+    tasks: [
+      {
+        id: 'task-1', patientId: 'pat-2', patientName: 'Selma Babić', phone: '062 987 654',
+        reason: 'Uzvratiti poziv — nije se javila, potrebno potvrditi termin za endokrinologiju',
+        assignedTo: 'Aida Delić', createdBy: DEMO_FLAG, createdAt: now,
+        callbackNeeded: true, dueDate: today(), status: 'nov',
+      },
+      {
+        id: 'task-2', patientId: 'pat-1', patientName: 'Meho Alić', phone: '061 234 567',
+        reason: 'Podsjetiti pacijenta da izvadi uputnicu prije dolaska',
+        assignedTo: 'Aida Delić', createdBy: DEMO_FLAG, createdAt: now,
+        callbackNeeded: false, status: 'u_obradi',
+      },
+    ],
+    activity: [
+      { id: 'act-1', at: now, user: DEMO_FLAG, type: 'termin', action: 'Termin zakazan', detail: 'Fatima Zukić — Dr. Amela Hodžić, ' + addDays(1) + ' 09:20' },
+      { id: 'act-2', at: now, user: DEMO_FLAG, type: 'pacijent', action: 'Status: Pozvan — nije se javio', detail: 'Selma Babić' },
+      { id: 'act-3', at: now, user: DEMO_FLAG, type: 'zadatak', action: 'Zadatak kreiran', detail: 'Uzvratiti poziv — Selma Babić' },
+    ],
   };
+}
+
+/** Zapisuje aktivnost u evidenciju (kontrola i odgovornost). Pozivatelj sam okida notify. */
+export function logActivity(entry: Omit<ActivityEntry, 'id' | 'at'>): void {
+  const full: ActivityEntry = { ...entry, id: uid(), at: new Date() };
+  (data.activity as ActivityEntry[]).unshift(full);
+  if (data.activity.length > 500) data.activity.length = 500;
+  persist();
 }
 
 function load(): LocalDb | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as LocalDb) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LocalDb>;
+    return { ...seed(), ...parsed }; // novim poljima doda podrazumijevane vrijednosti
   } catch {
     return null;
   }

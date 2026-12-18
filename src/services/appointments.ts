@@ -1,5 +1,5 @@
 import type { Appointment, Institution } from '../types';
-import { addRow, getCol, nextId, subscribeCol, updateRow } from '../data/store';
+import { addRow, getCol, logActivity, nextId, subscribeCol, updateRow } from '../data/store';
 import { toHHMM, toMin } from '../slots';
 
 export function subscribeAppointments(cb: (a: Appointment[]) => void, _onError?: (e: unknown) => void) {
@@ -62,6 +62,10 @@ export async function bookAppointment(b: BookingData): Promise<{ ok: boolean; er
     status: 'zakazan',
   };
   addRow('appointments', appt);
+  logActivity({
+    user: b.userName, type: 'termin', action: 'Termin zakazan',
+    detail: `${b.patientName} — ${b.doctorName}, ${b.date} ${b.time}`,
+  });
   updateRow('patients', b.patientId, {
     doctorId: b.doctorId,
     doctorName: b.doctorName,
@@ -74,8 +78,15 @@ export async function bookAppointment(b: BookingData): Promise<{ ok: boolean; er
 }
 
 /** Otkazuje termin — oslobađa slot. */
-export async function cancelAppointment(id: string) {
+export async function cancelAppointment(id: string, userName?: string) {
+  const appt = getCol('appointments').find((a) => a.id === id);
   updateRow('appointments', id, { status: 'otkazan' } as Partial<Appointment>);
+  if (appt) {
+    logActivity({
+      user: userName ?? 'nepoznat', type: 'termin', action: 'Termin otkazan',
+      detail: `${appt.patientName} — ${appt.doctorName}, ${appt.date} ${appt.time}`,
+    });
+  }
 }
 
 export const appointmentsInRange = (appointments: Appointment[], from: string, to: string) =>

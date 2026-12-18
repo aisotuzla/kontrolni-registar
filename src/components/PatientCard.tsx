@@ -7,9 +7,10 @@ interface Props {
   patient: Patient;
   onStatus: (p: Patient, s: PatientStatus, note?: string) => void;
   onArchive: (p: Patient, s: PatientStatus, note?: string) => void;
+  onTask?: (p: Patient) => void;
 }
 
-export default function PatientCard({ patient: p, onStatus }: Props) {
+export default function PatientCard({ patient: p, onStatus, onTask }: Props) {
   const [copied, setCopied] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
 
@@ -90,6 +91,11 @@ export default function PatientCard({ patient: p, onStatus }: Props) {
         {p.status !== 'arhiviran' && p.status !== 'ceka' && (
           <button className="btn btn-ghost" onClick={() => onStatus(p, 'arhiviran')}>
             🗄️ Arhiviraj
+          </button>
+        )}
+        {onTask && p.status !== 'arhiviran' && (
+          <button className="btn btn-ghost" onClick={() => onTask(p)}>
+            ＋ Zadatak
           </button>
         )}
       </div>
