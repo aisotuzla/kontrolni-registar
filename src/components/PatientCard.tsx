@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Patient, PatientStatus } from '../types';
-import { STATUS_SHORT, STATUS_COLORS, STATUS_LABELS, institutionLabel } from '../constants';
+import { STATUS_SHORT, STATUS_COLORS, STATUS_LABELS } from '../constants';
 import { asDate, fmtDateTime } from '../utils/dates';
 
 interface Props {
@@ -38,7 +38,6 @@ export default function PatientCard({ patient: p, onStatus }: Props) {
       </div>
 
       <div className="card-meta">
-        <span>🏥 {institutionLabel(p.institution)}</span>
         {p.needsReferral && (
           <span className={p.referralIssued ? 'ref-ok' : 'ref-warn'}>
             📄 Uputnica: potrebna — {p.referralIssued ? 'izdata' : 'NIJE izdata ⚠️'}
@@ -65,7 +64,7 @@ export default function PatientCard({ patient: p, onStatus }: Props) {
       <div className="card-actions">
         {canCall && (
           <>
-            <button className="btn btn-action" onClick={() => onStatus(p, 'pozvan_nije_se_javio')}>
+            <button className="btn btn-action neutral" onClick={() => onStatus(p, 'pozvan_nije_se_javio')}>
               Pozvan — nije se javio
             </button>
             {p.callAttempts > 0 && (
@@ -79,7 +78,7 @@ export default function PatientCard({ patient: p, onStatus }: Props) {
           </>
         )}
         {p.status === 'ne_moguce' && (
-          <button className="btn btn-action" onClick={() => onStatus(p, 'ceka', 'Ponovno zakazivanje')}>
+          <button className="btn btn-action neutral" onClick={() => onStatus(p, 'ceka', 'Ponovno zakazivanje')}>
             Ponovo u evidenciju
           </button>
         )}

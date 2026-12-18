@@ -2,7 +2,7 @@ export type Timestamp = Date;
 
 export type Role = 'sestra' | 'doktor' | 'admin';
 
-export type Institution = 'dom_zdravlja' | 'ukc_gradina';
+export type Institution = 'ukc_tuzla';
 
 export type PatientStatus =
   | 'ceka'

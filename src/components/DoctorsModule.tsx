@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { BusyBlock, Doctor } from '../types';
-import { DAY_NAMES, INSTITUTIONS, SPECIALIZATIONS, BLOCK_REASONS } from '../constants';
+import { DAY_NAMES, SPECIALIZATIONS, BLOCK_REASONS } from '../constants';
 import { addDoctor, deleteDoctor, updateDoctor, type NewDoctor } from '../services/doctors';
 import { addBlock, deleteBlock, importBlocks, type ImportResult } from '../services/blocks';
 import { toMin } from '../slots';
 
 const emptyDoctor: NewDoctor = {
-  name: '', specialization: SPECIALIZATIONS[0], institution: 'dom_zdravlja', room: '',
+  name: '', specialization: SPECIALIZATIONS[0], institution: 'ukc_tuzla', room: '',
   workDays: [1, 2, 3, 4, 5], workStart: '08:00', workEnd: '16:00', slotDuration: 15, active: true,
 };
 
@@ -85,7 +85,7 @@ export default function DoctorsModule({ doctors, blocks }: {
         <table className="table">
           <thead>
             <tr>
-              <th>Doktor</th><th>Specijalizacija</th><th>Ustanova</th><th>Ordinacija</th>
+              <th>Doktor</th><th>Specijalizacija</th><th>Ordinacija</th>
               <th>Radni dani</th><th>Radno vrijeme</th><th>Termin</th><th>Status</th><th>Zauzeti blokovi</th><th></th>
             </tr>
           </thead>
@@ -96,7 +96,6 @@ export default function DoctorsModule({ doctors, blocks }: {
                 <tr key={d.id}>
                   <td><strong>{d.name}</strong></td>
                   <td>{d.specialization}</td>
-                  <td>{INSTITUTIONS.find((i) => i.value === d.institution)?.label}</td>
                   <td>{d.room || '—'}</td>
                   <td>{d.workDays.map((w) => DAY_NAMES[w].slice(0, 2)).join(', ')}</td>
                   <td>{d.workStart}–{d.workEnd}</td>
@@ -161,11 +160,6 @@ export default function DoctorsModule({ doctors, blocks }: {
                 <select className="input" value={form.specialization} onChange={(e) => setForm({ ...form, specialization: e.target.value })}>
                   {SPECIALIZATIONS.map((s) => <option key={s} value={s}>{s}</option>)}
                   <option value="Druga">Druga</option>
-                </select>
-              </label>
-              <label>Ustanova
-                <select className="input" value={form.institution} onChange={(e) => setForm({ ...form, institution: e.target.value as Doctor['institution'] })}>
-                  {INSTITUTIONS.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
                 </select>
               </label>
               <label>Ordinacija

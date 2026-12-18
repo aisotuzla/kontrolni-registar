@@ -36,7 +36,7 @@ export function printTablePdf({ title, subtitle, head, rows }: PdfTable): void {
 </style></head><body>
 <h1>${esc(title)}</h1>
 ${subtitle ? `<p class="sub">${esc(subtitle)}</p>` : ''}
-<p class="stamp">Štampano: ${esc(stamp)} · Evidencija poziva pacijenata — Dom Zdravlja Tuzla &amp; UKC Gradina Tuzla</p>
+<p class="stamp">Štampano: ${esc(stamp)} · Evidencija poziva pacijenata — UKC Tuzla</p>
 <table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
 <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
 <p class="no-print" style="margin-top:14px">

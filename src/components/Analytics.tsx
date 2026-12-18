@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import type { Appointment, BusyBlock, Doctor, Institution, Patient } from '../types';
-import { INSTITUTIONS, SPECIALIZATIONS, institutionLabel } from '../constants';
+import type { Appointment, BusyBlock, Doctor, Patient } from '../types';
+import { SPECIALIZATIONS } from '../constants';
 import { computeSlots, freeSlotCount, todayStr } from '../slots';
 import { updatePatientStatus } from '../services/patients';
 import { cancelAppointment as cancelAppt } from '../services/appointments';
@@ -29,7 +29,6 @@ export default function Analytics({ patients, doctors, appointments, blocks }: {
   const { user, role } = useAuth();
   const [scope, setScope] = useState<Scope>('dan');
   const [date, setDate] = useState(todayStr());
-  const [fInstitution, setFInstitution] = useState<Institution | ''>('');
   const [fSpec, setFSpec] = useState('');
   const [freeFilter, setFreeFilter] = useState<'' | 'free' | 'full'>('');
 
@@ -49,7 +48,6 @@ export default function Analytics({ patients, doctors, appointments, blocks }: {
 
   const rows = useMemo(() => {
     return doctors
-      .filter((d) => !fInstitution || d.institution === fInstitution)
       .filter((d) => !fSpec || d.specialization === fSpec)
       .map((d) => {
         const myAppts = appointments.filter((a) => a.doctorId === d.id && a.status === 'zakazan');
@@ -76,7 +74,7 @@ export default function Analytics({ patients, doctors, appointments, blocks }: {
       })
       .filter((r) => freeFilter === '' || (freeFilter === 'free' ? r.freeToday > 0 : r.freeToday === 0))
       .sort((a, b) => b.today - a.today || b.inRange - a.inRange);
-  }, [doctors, appointments, blocks, patients, range, date, fInstitution, fSpec, freeFilter]);
+  }, [doctors, appointments, blocks, patients, range, date, fSpec, freeFilter]);
 
   const myPatients = useMemo(() => {
     if (!user || role !== 'doktor') return [];
@@ -97,10 +95,6 @@ export default function Analytics({ patients, doctors, appointments, blocks }: {
         {scope !== 'ukupno' && (
           <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         )}
-        <select value={fInstitution} onChange={(e) => setFInstitution(e.target.value as Institution | '')}>
-          <option value="">Sve ustanove</option>
-          {INSTITUTIONS.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
-        </select>
         <select value={fSpec} onChange={(e) => setFSpec(e.target.value)}>
           <option value="">Sve specijalizacije</option>
           {SPECIALIZATIONS.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -118,7 +112,6 @@ export default function Analytics({ patients, doctors, appointments, blocks }: {
             <tr>
               <th>Doktor</th>
               <th>Specijalizacija</th>
-              <th>Ustanova</th>
               <th>Zakazano danas ({date})</th>
               <th>{scope === 'ukupno' ? 'Ukupno aktivnih' : `Aktivno u periodu (${range.from} – ${range.to})`}</th>
               <th>Aktivno sedmično</th>
@@ -133,7 +126,6 @@ export default function Analytics({ patients, doctors, appointments, blocks }: {
               <tr key={r.doctor.id}>
                 <td><strong>{r.doctor.name}</strong></td>
                 <td>{r.doctor.specialization}</td>
-                <td>{institutionLabel(r.doctor.institution)}</td>
                 <td><span className="badge">{r.today}</span></td>
                 <td><span className="badge">{r.inRange}</span></td>
                 <td>{r.weekly}</td>
@@ -177,7 +169,7 @@ export default function Analytics({ patients, doctors, appointments, blocks }: {
           <h2 className="group-title">Aktivni termini — otkazivanje</h2>
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Pacijent</th><th>Doktor</th><th>Datum</th><th>Vrijeme</th><th>Ustanova</th><th></th></tr></thead>
+              <thead><tr><th>Pacijent</th><th>Doktor</th><th>Datum</th><th>Vrijeme</th><th></th></tr></thead>
               <tbody>
                 {appointments.filter((a) => a.status === 'zakazan').slice(0, 50).map((a) => (
                   <tr key={a.id}>
@@ -185,7 +177,6 @@ export default function Analytics({ patients, doctors, appointments, blocks }: {
                     <td>{a.doctorName}</td>
                     <td>{a.date}</td>
                     <td>{a.time}</td>
-                    <td>{institutionLabel(a.institution)}</td>
                     <td><button className="btn btn-ghost sm danger" onClick={() => { if (confirm('Otkazati ovaj termin?')) cancelAppt(a.id); }}>Otkaži</button></td>
                   </tr>
                 ))}

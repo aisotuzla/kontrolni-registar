@@ -26,10 +26,10 @@ export default function Header({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => 
     <header className="header">
       <div className="header-top">
         <div className="header-title">
-          <span className="logo">🏥</span>
+          <img className="logo" src="/ukc-logo-small.png" alt="UKC Tuzla" />
           <div>
-            <strong>Evidencija poziva pacijenata</strong>
-            <small>Dom Zdravlja Tuzla &amp; UKC Gradina Tuzla</small>
+            <strong>UKC Tuzla</strong>
+            <small>Evidencija poziva pacijenata</small>
           </div>
         </div>
         <div className="header-user">

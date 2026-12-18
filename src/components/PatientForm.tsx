@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import type { Institution } from '../types';
-import { INSTITUTIONS, SPECIALIZATIONS } from '../constants';
+import { SPECIALIZATIONS } from '../constants';
 import type { NewPatient } from '../services/patients';
 
 export default function PatientForm({ onClose, onSave }: {
@@ -11,7 +10,6 @@ export default function PatientForm({ onClose, onSave }: {
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
   const [jmbg, setJmbg] = useState('');
-  const [institution, setInstitution] = useState<Institution>('dom_zdravlja');
   const [spec, setSpec] = useState(SPECIALIZATIONS[0]);
   const [customSpec, setCustomSpec] = useState('');
   const [needsReferral, setNeedsReferral] = useState(false);
@@ -27,7 +25,7 @@ export default function PatientForm({ onClose, onSave }: {
       lastName: lastName.trim(),
       phone: phone.trim(),
       jmbg: jmbg.trim() || undefined,
-      institution,
+      institution: 'ukc_tuzla',
       specialization: spec === '__drugo__' ? customSpec.trim() : spec,
       needsReferral,
       referralIssued: needsReferral ? referralIssued : undefined,
@@ -56,12 +54,6 @@ export default function PatientForm({ onClose, onSave }: {
           <label>
             JMBG / broj zdravstvenog kartona
             <input className="input" value={jmbg} onChange={(e) => setJmbg(e.target.value)} placeholder="opcionalno" />
-          </label>
-          <label>
-            Zdravstvena ustanova
-            <select className="input" value={institution} onChange={(e) => setInstitution(e.target.value as Institution)}>
-              {INSTITUTIONS.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
-            </select>
           </label>
           <label>
             Specijalizacija

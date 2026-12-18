@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import type { Institution, Patient, PatientStatus } from '../types';
-import { INSTITUTIONS, SPECIALIZATIONS, STATUS_LABELS, STATUS_ORDER, STATUS_SHORT, STATUS_COLORS, institutionLabel } from '../constants';
-import { addPatient, updatePatientStatus, rebookPatient } from '../services/patients';import { bookAppointment } from '../services/appointments';
+import type { Patient, PatientStatus } from '../types';
+import { SPECIALIZATIONS, STATUS_LABELS, STATUS_ORDER, STATUS_SHORT, STATUS_COLORS } from '../constants';
+import { addPatient, updatePatientStatus, rebookPatient } from '../services/patients';
+import { bookAppointment } from '../services/appointments';
 import { useAuth } from '../auth/AuthContext';
 import { asDate } from '../utils/dates';
 import { printTablePdf } from '../utils/pdf';
@@ -20,7 +21,6 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
   const { user, role } = useAuth();
   const [search, setSearch] = useState('');
   const [groupMode, setGroupMode] = useState<GroupMode>('grupisano');
-  const [fInstitution, setFInstitution] = useState<Institution | ''>('');
   const [fSpec, setFSpec] = useState('');
   const [fReferral, setFReferral] = useState('');
   const [fStatus, setFStatus] = useState<PatientStatus | ''>('');
@@ -33,7 +33,6 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
     const q = search.trim().toLowerCase();
     return patients
       .filter((p) => p.status !== 'arhiviran')
-      .filter((p) => !fInstitution || p.institution === fInstitution)
       .filter((p) => !fSpec || p.specialization === fSpec)
       .filter((p) => fReferral === '' || (fReferral === 'da' ? p.needsReferral : !p.needsReferral))
       .filter((p) => !fStatus || p.status === fStatus)
@@ -48,7 +47,7 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
         const cb = asDate(b.createdAt)?.getTime() ?? 0;
         return cb - ca;
       });
-  }, [patients, search, fInstitution, fSpec, fReferral, fStatus]);
+  }, [patients, search, fSpec, fReferral, fStatus]);
 
   const byStatusCount = useMemo(() => {
     const c: Partial<Record<PatientStatus, number>> = {};
@@ -69,17 +68,16 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
     printTablePdf({
       title: 'Lista pacijenata za poziv na kontrolni pregled',
       subtitle: [
-        fInstitution ? INSTITUTIONS.find((i) => i.value === fInstitution)?.label : 'Sve ustanove',
+        'UKC Tuzla',
         fSpec || 'Sve specijalizacije',
         fStatus ? STATUS_LABELS[fStatus] : 'Svi statusi',
         search.trim() ? `Pretraga: "${search.trim()}"` : '',
       ].filter(Boolean).join(' · '),
-      head: ['R.br', 'Pacijent', 'Telefon', 'Ustanova', 'Specijalizacija', 'Doktor', 'Termin', 'Status', 'Napomena'],
+      head: ['R.br', 'Pacijent', 'Telefon', 'Specijalizacija', 'Doktor', 'Termin', 'Status', 'Napomena'],
       rows: filtered.map((p, i) => [
         String(i + 1),
         `${p.firstName} ${p.lastName}`,
         p.phone,
-        institutionLabel(p.institution),
         p.specialization,
         p.doctorName ?? '—',
         p.appointmentDate ? `${p.appointmentDate} ${p.appointmentTime ?? ''}` : '—',
@@ -145,10 +143,6 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
       </div>
 
       <div className="filterbar">
-        <select value={fInstitution} onChange={(e) => setFInstitution(e.target.value as Institution | '')}>
-          <option value="">Sve ustanove</option>
-          {INSTITUTIONS.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
-        </select>
         <select value={fSpec} onChange={(e) => setFSpec(e.target.value)}>
           <option value="">Sve specijalizacije</option>
           {SPECIALIZATIONS.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -164,7 +158,7 @@ export default function PatientList({ patients, doctors, appointments, blocks }:
             <option key={s} value={s}>{STATUS_LABELS[s]} ({byStatusCount[s] ?? 0})</option>
           ))}
         </select>
-        <button className="btn btn-ghost" onClick={() => { setSearch(''); setFInstitution(''); setFSpec(''); setFReferral(''); setFStatus(''); }}>
+        <button className="btn btn-ghost" onClick={() => { setSearch(''); setFSpec(''); setFReferral(''); setFStatus(''); }}>
           Poništi filtere
         </button>
       </div>

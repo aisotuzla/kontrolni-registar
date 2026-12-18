@@ -37,10 +37,10 @@ function seed(): LocalDb {
   const now = new Date();
   return {
     doctors: [
-      { id: 'doc-1', name: 'Dr. Amela Hodžić', specialization: 'Kardiologija', institution: 'ukc_gradina', room: '12', workDays: [1, 2, 3, 4, 5], workStart: '08:00', workEnd: '16:00', slotDuration: 20, active: true },
-      { id: 'doc-2', name: 'Dr. Emir Salkić', specialization: 'Pulmologija', institution: 'dom_zdravlja', room: '5', workDays: [1, 2, 3, 4, 5], workStart: '08:00', workEnd: '14:00', slotDuration: 15, active: true },
-      { id: 'doc-3', name: 'Dr. Lejla Begić', specialization: 'Neurologija', institution: 'ukc_gradina', room: '21', workDays: [1, 3, 5], workStart: '09:00', workEnd: '15:00', slotDuration: 30, active: true },
-      { id: 'doc-4', name: 'Dr. Denis Mujić', specialization: 'Ortopedija', institution: 'dom_zdravlja', room: '3', workDays: [2, 4], workStart: '10:00', workEnd: '16:00', slotDuration: 30, active: true },
+      { id: 'doc-1', name: 'Dr. Amela Hodžić', specialization: 'Kardiologija', institution: 'ukc_tuzla', room: '12', workDays: [1, 2, 3, 4, 5], workStart: '08:00', workEnd: '16:00', slotDuration: 20, active: true },
+      { id: 'doc-2', name: 'Dr. Emir Salkić', specialization: 'Pulmologija', institution: 'ukc_tuzla', room: '5', workDays: [1, 2, 3, 4, 5], workStart: '08:00', workEnd: '14:00', slotDuration: 15, active: true },
+      { id: 'doc-3', name: 'Dr. Lejla Begić', specialization: 'Neurologija', institution: 'ukc_tuzla', room: '21', workDays: [1, 3, 5], workStart: '09:00', workEnd: '15:00', slotDuration: 30, active: true },
+      { id: 'doc-4', name: 'Dr. Denis Mujić', specialization: 'Ortopedija', institution: 'ukc_tuzla', room: '3', workDays: [2, 4], workStart: '10:00', workEnd: '16:00', slotDuration: 30, active: true },
     ],
     busyBlocks: [
       { id: 'blk-1', doctorId: 'doc-1', date: today(), start: '12:00', end: '13:00', reason: 'Pauza', source: 'manual' },
@@ -49,27 +49,27 @@ function seed(): LocalDb {
     appointments: [
       {
         id: 'apt-1', patientId: 'pat-3', patientName: 'Fatima Zukić', doctorId: 'doc-1', doctorName: 'Dr. Amela Hodžić',
-        specialization: 'Kardiologija', institution: 'ukc_gradina', date: addDays(1), time: '09:20', duration: 20,
+        specialization: 'Kardiologija', institution: 'ukc_tuzla', date: addDays(1), time: '09:20', duration: 20,
         createdAt: now, createdBy: DEMO_FLAG, status: 'zakazan',
       },
     ],
     patients: [
       {
         id: 'pat-1', firstName: 'Meho', lastName: 'Alić', phone: '061 234 567', jmbg: '',
-        institution: 'dom_zdravlja', specialization: 'Pulmologija', needsReferral: true, referralIssued: false,
+        institution: 'ukc_tuzla', specialization: 'Pulmologija', needsReferral: true, referralIssued: false,
         note: 'Ponijeti nalaze krvi i RTG pluća.', status: 'ceka', statusHistory: [], callAttempts: 0,
         createdAt: now, createdBy: DEMO_FLAG, lastStatusChange: now,
       },
       {
         id: 'pat-2', firstName: 'Selma', lastName: 'Babić', phone: '062 987 654', jmbg: '',
-        institution: 'ukc_gradina', specialization: 'Endokrinologija', needsReferral: true, referralIssued: true,
+        institution: 'ukc_tuzla', specialization: 'Endokrinologija', needsReferral: true, referralIssued: true,
         note: 'Zvati poslije 16h.', status: 'pozvan_nije_se_javio', callAttempts: 1,
         statusHistory: [{ status: 'pozvan_nije_se_javio', at: now, by: DEMO_FLAG }],
         createdAt: now, createdBy: DEMO_FLAG, lastStatusChange: now,
       },
       {
         id: 'pat-3', firstName: 'Fatima', lastName: 'Zukić', phone: '063 555 111', jmbg: '',
-        institution: 'ukc_gradina', specialization: 'Kardiologija', needsReferral: false,
+        institution: 'ukc_tuzla', specialization: 'Kardiologija', needsReferral: false,
         note: '', status: 'zakazan', callAttempts: 0,
         statusHistory: [{ status: 'zakazan', at: now, by: DEMO_FLAG, note: `Termin: Dr. Amela Hodžić, ${addDays(1)} 09:20` }],
         createdAt: now, createdBy: DEMO_FLAG, lastStatusChange: now,

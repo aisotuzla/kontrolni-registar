@@ -16,9 +16,9 @@ export default function Login() {
   return (
     <div className="login-wrap">
       <div className="login-card">
-        <div className="login-logo">🏥</div>
-        <h1>Evidencija poziva pacijenata</h1>
-        <p className="login-sub">Dom Zdravlja Tuzla &amp; UKC Gradina Tuzla</p>
+        <img className="login-logo" src="/ukc-logo-small.png" alt="UKC Tuzla" />
+        <h1>UKC Tuzla</h1>
+        <p className="login-sub">Evidencija poziva pacijenata na kontrolni pregled</p>
 
         <label className="login-label">
           Vaše ime i prezime

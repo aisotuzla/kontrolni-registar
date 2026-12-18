@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Patient } from '../types';
-import { INSTITUTIONS, STATUS_LABELS, STATUS_ORDER } from '../constants';
+import { STATUS_LABELS, STATUS_ORDER } from '../constants';
 import { downloadCsv } from '../utils/csv';
 import { asDate } from '../utils/dates';
 import { printTablePdf } from '../utils/pdf';
@@ -47,7 +47,6 @@ export default function Archive({ patients }: { patients: Patient[] }) {
         Pacijent: `${p.firstName} ${p.lastName}`,
         Telefon: p.phone,
         'JMBG/Karton': p.jmbg ?? '',
-        Ustanova: INSTITUTIONS.find((i) => i.value === p.institution)?.label ?? p.institution,
         Specijalizacija: p.specialization,
         Doktor: p.doctorName ?? '',
         Status: STATUS_LABELS[p.status],
@@ -68,12 +67,11 @@ export default function Archive({ patients }: { patients: Patient[] }) {
       subtitle: [from ? `Od ${from}` : '', to ? `do ${to}` : '', fSpec || 'sve specijalizacije', fDoctor || 'svi doktori']
         .filter(Boolean)
         .join(' · '),
-      head: ['R.br', 'Pacijent', 'Telefon', 'Ustanova', 'Specijalizacija', 'Doktor', 'Status', 'Termin', 'Obavljen', 'Napomena'],
+      head: ['R.br', 'Pacijent', 'Telefon', 'Specijalizacija', 'Doktor', 'Status', 'Termin', 'Obavljen', 'Napomena'],
       rows: filtered.map((p, i) => [
         String(i + 1),
         `${p.firstName} ${p.lastName}`,
         p.phone,
-        INSTITUTIONS.find((inst) => inst.value === p.institution)?.label ?? p.institution,
         p.specialization,
         p.doctorName ?? '—',
         STATUS_LABELS[p.status],
@@ -113,7 +111,7 @@ export default function Archive({ patients }: { patients: Patient[] }) {
         <table className="table">
           <thead>
             <tr>
-              <th>Pacijent</th><th>Telefon</th><th>Ustanova</th><th>Specijalizacija</th>
+              <th>Pacijent</th><th>Telefon</th><th>Specijalizacija</th>
               <th>Doktor</th><th>Status</th><th>Termin</th><th>Obavljen / završeno</th><th>Napomena</th>
             </tr>
           </thead>
@@ -123,7 +121,6 @@ export default function Archive({ patients }: { patients: Patient[] }) {
               <tr key={p.id}>
                 <td><strong>{p.firstName} {p.lastName}</strong></td>
                 <td>{p.phone}</td>
-                <td>{INSTITUTIONS.find((i) => i.value === p.institution)?.label}</td>
                 <td>{p.specialization}</td>
                 <td>{p.doctorName ?? '—'}</td>
                 <td>{STATUS_LABELS[p.status]}</td>

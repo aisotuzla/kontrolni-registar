@@ -1,8 +1,7 @@
 import type { Institution, PatientStatus } from './types';
 
 export const INSTITUTIONS: { value: Institution; label: string }[] = [
-  { value: 'dom_zdravlja', label: 'Dom Zdravlja Tuzla' },
-  { value: 'ukc_gradina', label: 'UKC Gradina Tuzla' },
+  { value: 'ukc_tuzla', label: 'UKC Tuzla' },
 ];
 
 export const institutionLabel = (v: Institution) =>

@@ -16,7 +16,7 @@ const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 doc.setFontSize(16);
 doc.text('EVIDENCIJA POZVANIH PACIJENATA ZA KONTROLNI PREGLED', 148, 16, { align: 'center' });
 doc.setFontSize(11);
-doc.text('Dom Zdravlja Tuzla / UKC Gradina Tuzla', 148, 23, { align: 'center' });
+doc.text('UKC Tuzla', 148, 23, { align: 'center' });
 doc.setFontSize(10);
 doc.text('Datum: ____________________     Specijalizacija: ____________________     Sestra: ____________________', 148, 30, { align: 'center' });
 
